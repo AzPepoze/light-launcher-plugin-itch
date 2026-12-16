@@ -64,5 +64,53 @@
     "network": ["itch.io", "*.itch.io", "*.itch.zone"],
     "fs": ["$APPDATA_ITCH", "$GAMES"],
     "secrets": true
+  },
+  "guide": {
+    "intro": "Searches itch.io, lists the games you own, and downloads their files. Browsing works without signing in. Owned games, downloads and update checks need your itch.io API key.",
+    "steps": [
+      {
+        "title": "Sign in",
+        "body": "Open the Account tab and follow the steps there. Browsing works without it. Owned games, downloads and update checks need it."
+      },
+      {
+        "title": "Pick where downloads go",
+        "body": "In Settings, under Downloads, set Save downloads into. Turn Put each game in its own folder on or off."
+      },
+      {
+        "title": "Choose your platform",
+        "body": "In Settings, under Platform, set Preferred platform to your system. Files for that platform are listed first."
+      },
+      {
+        "title": "Get a game",
+        "body": "Search itch.io in the sidebar, or open a game you own. Then pick a file from its list to download."
+      }
+    ],
+    "account": {
+      "intro": "Fastest way: if the itch desktop app is signed in on this computer, press Import itch.io key from the itch app above. Otherwise, make a key by following these steps.",
+      "actions": ["import-desktop-key"],
+      "steps": [
+        {
+          "title": "Open the API keys page",
+          "body": "Log in to itch.io in your normal browser. Then open the API keys page.",
+          "link": "https://itch.io/user/settings/api-keys"
+        },
+        {
+          "title": "Make a key",
+          "body": "Create a new API key on that page. Give it any name you like. If owned games do not load later, the key may lack library access. Make another key and save it again."
+        },
+        {
+          "title": "Copy the key",
+          "body": "Copy the whole key value. Treat it like a password."
+        },
+        {
+          "title": "Paste it here",
+          "body": "Open the Account tab. Paste the key in the box and press Save."
+        },
+        {
+          "title": "Check the status",
+          "body": "The status should say Signed in as your name. If it says Invalid token, make a new key and save it again. Click Clear to remove the saved key. Never share the key: anyone who has it can use your itch.io account."
+        }
+      ]
+    }
   }
 }

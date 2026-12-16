@@ -36,6 +36,18 @@ bun run build:linux
 | listGames | Lists the games you own, one page at a time |
 | Import key | Copies the API key from the itch desktop app |
 
+## Sign in
+
+Browsing works without signing in. Owned games, downloads and update checks need an itch.io API key.
+
+Fastest way: if the itch desktop app is signed in on this computer, press **Import itch.io key from the itch app** on the Account tab. Otherwise, make a key by following these steps.
+
+1. Log in to itch.io in your normal browser, then open [the API keys page](https://itch.io/user/settings/api-keys).
+2. Create a new API key. Give it any name you like. If owned games do not load later, make another key and save it again.
+3. Copy the whole key value. Treat it like a password.
+4. In Light Launcher, open the plugin's **Account** tab. Paste the key in the box and press **Save**.
+5. Check the status. It should say **Signed in as** your name. If it says **Invalid token**, make a new key and save it again. Click **Clear** to remove the saved key. Never share the key: anyone who has it can use your itch.io account.
+
 ## Permissions
 
 | Permission | Why |

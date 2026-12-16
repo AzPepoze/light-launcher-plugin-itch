@@ -7,6 +7,7 @@
     "downloadRoot": {
       "title": "Save downloads into",
       "description": "The launcher's downloads folder, or its games folder.",
+      "x-ll-help": "Pick Downloads to keep the archive in the launcher's downloads folder. Pick Games to save it where your installed games go. Unpacking after download always goes to the games folder.",
       "type": "string",
       "enum": ["downloads", "games"],
       "default": "downloads",
@@ -15,6 +16,7 @@
     "gameSubfolder": {
       "title": "Put each game in its own folder",
       "description": "Make a folder named after the game inside the download folder.",
+      "x-ll-help": "Keep this on so each game gets its own folder and files do not mix. Turn it off to save the file straight into the chosen folder.",
       "type": "boolean",
       "default": true,
       "x-ll-group": "Downloads"
@@ -22,6 +24,7 @@
     "installAfterDownload": {
       "title": "Unpack the archive after download",
       "description": "Unpack the downloaded archive into the games folder.",
+      "x-ll-help": "Turn this on to get the game ready to play after the download ends. Leave it off to keep the archive as it is.",
       "type": "boolean",
       "default": false,
       "x-ll-group": "Downloads"
@@ -37,6 +40,7 @@
     "preferredPlatform": {
       "title": "Preferred platform",
       "description": "Files for this platform are listed first. Other platforms stay in the list.",
+      "x-ll-help": "Pick your system to see its files at the top of each game's list. Keep any to leave the files in their original order.",
       "type": "string",
       "enum": ["any", "windows", "linux", "osx"],
       "default": "any",
@@ -45,6 +49,7 @@
     "skipSoundtracksAndExtras": {
       "title": "Skip soundtracks and extras",
       "description": "Hide files whose name says soundtrack or OST.",
+      "x-ll-help": "Turn this on if a game's list is full of soundtrack files you do not need. Files with soundtrack or OST in the name are hidden, so check the list if a file you need is missing.",
       "type": "boolean",
       "default": false,
       "x-ll-group": "Platform"
@@ -59,6 +64,7 @@
     "syncIntervalHours": {
       "title": "Library cache (hours)",
       "description": "Reuse the last library import for this many hours. 0 always re-imports.",
+      "x-ll-help": "Set a number of hours, such as 24, to reuse the last library import for a day. Keep 0 if you want a fresh import every time.",
       "type": "integer",
       "minimum": 0,
       "maximum": 720,
@@ -68,6 +74,7 @@
     "updateCheckIntervalHours": {
       "title": "Update check interval (hours)",
       "description": "Skip a game's update check if it was checked this recently. 0 always checks.",
+      "x-ll-help": "Set a number of hours, such as 24, to stop a game from being checked again too soon. A skipped check reports no update, so wait for the interval to pass to check again.",
       "type": "integer",
       "minimum": 0,
       "maximum": 720,
@@ -77,6 +84,7 @@
     "requestDelayMs": {
       "title": "Delay between requests (ms)",
       "description": "Wait this long between requests to itch.io. 0 sends them without a wait.",
+      "x-ll-help": "Raise this if itch.io starts failing or slowing down during many requests. Lower it to send requests with less space between them.",
       "type": "integer",
       "minimum": 0,
       "maximum": 10000,
@@ -101,6 +109,7 @@
     "dumpDir": {
       "title": "Dump folder",
       "description": "Save raw pages here when a page cannot be read. Leave empty to save nothing.",
+      "x-ll-help": "Pick a folder when a page cannot be read and you want to report it. Turn on Verbose logging too, so the log and the saved pages show what itch.io returned.",
       "type": "string",
       "default": "",
       "x-ll-group": "Debug",
