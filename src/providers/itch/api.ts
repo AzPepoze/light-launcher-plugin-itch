@@ -5,7 +5,7 @@
 
 import { HttpError } from '@light-launcher/plugin-sdk/helpers';
 import type { HostServices } from '@light-launcher/plugin-sdk/runtime';
-import type { AuthState, GameRef, Ref } from '@light-launcher/plugin-sdk/types';
+import { SourceError, type AuthState, type GameRef, type Ref } from '@light-launcher/plugin-sdk/types';
 import type { PluginSettings } from '../../settings';
 import {
   apiUrl,
@@ -16,15 +16,12 @@ import {
   type ItchUploadsResponse,
 } from './library';
 import type { ItchUpload } from './uploads';
+import { NOT_FOUND, httpStatusError, requestError } from './errors';
 
 const MAX_LIBRARY_PAGES = 40;
 
 export function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
-}
-
-function statusOf(err: unknown): number {
-  return err instanceof HttpError ? err.status : 0;
 }
 
 export async function checkKey(host: HostServices<PluginSettings>, value: string): Promise<AuthState> {
@@ -66,14 +63,13 @@ export async function fetchGamePayload(
   const game = (raw as ItchGameResponse)?.game ?? (raw as ItchGamePayload);
   const numeric = Number(game?.id);
   if (!game || !Number.isFinite(numeric) || numeric <= 0) {
-    throw new Error(`itch.io returned no game payload for ${gameId}`);
+    throw new SourceError({
+      reason: 'remote_error',
+      message: `itch.io sent no data for game ${gameId}.`,
+      action: 'retry',
+    });
   }
   return game;
-}
-
-function uploadsFailure(err: unknown): string {
-  const status = statusOf(err);
-  return status ? `HTTP ${status}: ${errorMessage(err)}` : errorMessage(err);
 }
 
 export async function fetchUploads(
@@ -86,7 +82,7 @@ export async function fetchUploads(
     return Array.isArray(raw?.uploads) ? raw.uploads : [];
   } catch (err) {
     host.log('warn', `itch uploads lookup failed for ${gameId}`, errorMessage(err));
-    throw new Error(`itch.io uploads lookup for ${gameId} failed (${uploadsFailure(err)})`);
+    throw requestError(err, 'itch.io uploads lookup');
   }
 }
 
@@ -96,12 +92,12 @@ export async function resolveGameId(host: HostServices<PluginSettings>, ref: Ref
   const pageUrl = /^https?:\/\//i.test(ref.url) ? ref.url : `https://${ref.id}`;
   const res = await host.http.request(pageUrl, { headers: { Accept: 'text/html' } });
   if (res.status >= 400) {
-    throw new Error(`itch.io page ${pageUrl} returned HTTP ${res.status}`);
+    throw httpStatusError(res.status, 'itch.io game page');
   }
   const id = parseGameIdFromHtml(res.text);
   if (id == null) {
     host.dump(`game-page-${ref.id.replace(/\W+/g, '-')}`, res.text);
-    throw new Error(`could not find an itch.io game id on ${pageUrl}`);
+    throw new SourceError({ reason: 'not_found', message: 'Could not find the itch.io game on this page.' });
   }
   return id;
 }
@@ -111,6 +107,15 @@ export async function gameIdOf(host: HostServices<PluginSettings>, game: GameRef
   if (Number.isFinite(extraId) && extraId > 0) return extraId;
   if (/^\d+$/.test(game.sourceId)) return Number(game.sourceId);
   return resolveGameId(host, { kind: 'game', id: game.sourceId, url: game.url });
+}
+
+function libraryScopeError(): SourceError {
+  return new SourceError({
+    reason: 'auth_required',
+    message: 'Your itch.io API key cannot read your library.',
+    hint: 'Use a key from the itch.io desktop app or account settings.',
+    action: 'openAccount',
+  });
 }
 
 /**
@@ -127,13 +132,8 @@ export async function ownedGameIds(host: HostServices<PluginSettings>, key: stri
     try {
       raw = await host.http.json<unknown>(apiUrl('/profile/owned-keys', key, { page: String(page) }));
     } catch (err) {
-      if (statusOf(err) === 404) {
-        throw new Error(
-          'itch.io returned 404 for /profile/owned-keys: this API key may not have ' +
-            'library scope (use a key from the itch.io desktop app or account settings)',
-        );
-      }
-      throw new Error(`itch.io owned-keys page ${page} failed: ${errorMessage(err)}`);
+      if (err instanceof HttpError && err.status === NOT_FOUND) throw libraryScopeError();
+      throw requestError(err, `itch.io library page ${page}`);
     }
 
     const pageIds = ownedKeyGameIds(raw);

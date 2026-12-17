@@ -101,7 +101,7 @@ describe('plugin over stdio', () => {
   test('initialize returns the version and capabilities keyed by source id', () =>
     withPlugin(NO_KEY, async (plugin) => {
       const reply = await plugin.call('initialize', INIT);
-      expect(reply.result.pluginVersion).toBe('0.1.2');
+      expect(reply.result.pluginVersion).toBe('0.2.0');
       expect(reply.result.capabilities.itch).toMatchObject({ auth: 'apikey', browse: true, versioned: true });
     }), 15_000);
 

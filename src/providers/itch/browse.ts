@@ -13,7 +13,7 @@ import type {
   FilterOption,
   FilterValue,
 } from '@light-launcher/plugin-sdk/types';
-import { ErrorCode, RpcFailure } from '@light-launcher/plugin-sdk/types';
+import { invalidCursorError } from './errors';
 
 export const SEARCH_URL = 'https://itch.io/search';
 
@@ -165,11 +165,11 @@ export function decodeBrowseCursor(plan: BrowsePlan, cursor: string): BrowseCurs
       (raw.p as number) < 1 ||
       (raw.o as number) < 0
     ) {
-      throw new Error('invalid cursor');
+      throw invalidCursorError();
     }
     return { page: raw.p as number, offset: raw.o as number };
   } catch {
-    throw new RpcFailure(ErrorCode.InvalidCursor, 'invalid_cursor');
+    throw invalidCursorError();
   }
 }
 

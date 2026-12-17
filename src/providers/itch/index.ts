@@ -69,7 +69,8 @@ import {
   type PreferredPlatform,
 } from '../../settings';
 import { downloadHints } from '@light-launcher/plugin-sdk';
-import { ErrorCode, RpcFailure } from '@light-launcher/plugin-sdk/types';
+import { SourceError } from '@light-launcher/plugin-sdk/types';
+import { httpStatusError, invalidCursorError, requestError } from './errors';
 
 const SECRET_KEY = 'apikey';
 const MAX_SYNC_GAMES = 40;
@@ -126,13 +127,15 @@ function downloadKeyParams(keyId: number | null): Record<string, string> {
   return keyId == null ? {} : { download_key_id: String(keyId) };
 }
 
-function noUploadsError(keyId: number | null): Error {
+function noUploadsError(keyId: number | null): SourceError {
   if (keyId == null) {
-    return new Error(
-      'itch.io account does not own this game: add a download key or claim it on itch.io',
-    );
+    return new SourceError({
+      reason: 'permission_denied',
+      message: 'Your itch.io account does not own this game.',
+      hint: 'Add a download key or buy the game on itch.io.',
+    });
   }
-  return new Error('itch.io returned no uploads for this game');
+  return new SourceError({ reason: 'not_found', message: 'itch.io has no files for this game.' });
 }
 
 function isItchUrl(url: string): boolean {
@@ -147,7 +150,7 @@ function isItchUrl(url: string): boolean {
 /** The listing cursor is the offset of the next owned game. Missing means the first page. */
 function offsetOf(cursor: string | undefined): number {
   if (cursor === undefined) return 0;
-  if (!/^\d+$/.test(cursor)) throw new Error(`invalid listGames cursor: ${cursor}`);
+  if (!/^\d+$/.test(cursor)) throw invalidCursorError();
   return Number(cursor);
 }
 
@@ -169,7 +172,14 @@ export function createItchProvider(host: HostServices<PluginSettings>): ItchProv
 
   async function requireKey(): Promise<string> {
     const apiKey = await currentKey();
-    if (!apiKey) throw new RpcFailure(ErrorCode.AuthRequired, 'itch.io needs an API key');
+    if (!apiKey) {
+      throw new SourceError({
+        reason: 'auth_required',
+        message: 'Add your itch.io API key.',
+        hint: 'itch.io only lists your downloads with an API key.',
+        action: 'openAccount',
+      });
+    }
     return apiKey;
   }
 
@@ -228,10 +238,10 @@ export function createItchProvider(host: HostServices<PluginSettings>): ItchProv
     try {
       res = await host.http.request(target, { headers: { Accept: 'text/html' } });
     } catch (err) {
-      throw new Error(`itch.io listing failed: ${errorMessage(err)}`);
+      throw requestError(err, 'itch.io listing');
     }
     if (res.status >= 400) {
-      throw new Error(`itch.io listing returned HTTP ${res.status}`);
+      throw httpStatusError(res.status, 'itch.io listing');
     }
     const games = parseGameCells(res.text, res.url || target);
     if (!games.length) host.dump('listing', res.text);
@@ -255,10 +265,10 @@ export function createItchProvider(host: HostServices<PluginSettings>): ItchProv
     try {
       res = await host.http.request(target, { headers: { Accept: 'text/html' } });
     } catch (err) {
-      throw new Error(`itch.io search failed: ${errorMessage(err)}`);
+      throw requestError(err, 'itch.io search');
     }
     if (res.status >= 400) {
-      throw new Error(`itch.io search returned HTTP ${res.status}`);
+      throw httpStatusError(res.status, 'itch.io search');
     }
 
     const cells = parseGameCells(res.text, res.url || target);

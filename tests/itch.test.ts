@@ -643,14 +643,14 @@ describe('listGames', () => {
   test('rejects a cursor that is not a number', async () => {
     const { fetch } = libraryFetch([1]);
     const provider = createItchProvider(fakeHost(new Map([['apikey', 'test-key']]), fetch));
-    await expect(provider.listGames(page('abc', 10))).rejects.toThrow('invalid listGames cursor');
+    await expect(provider.listGames(page('abc', 10))).rejects.toThrow('The page cursor is not valid.');
   });
 
   test('fails with auth required when no key is saved', async () => {
     const provider = createItchProvider(fakeHost(new Map()));
     await expect(provider.listGames(page(undefined, 10))).rejects.toMatchObject({
       code: ErrorCode.AuthRequired,
-      message: 'itch.io needs an API key',
+      message: 'Add your itch.io API key.',
     });
   });
 });

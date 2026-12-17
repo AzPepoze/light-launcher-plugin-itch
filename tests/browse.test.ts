@@ -174,9 +174,9 @@ describe('next page evidence', () => {
     const plan = planBrowse(params({ query: 'alpha', filters: { price: 'free' } }));
     const cursor = encodeBrowseCursor(plan, { page: 2, offset: 4 });
     expect(decodeBrowseCursor(plan, cursor)).toEqual({ page: 2, offset: 4 });
-    expect(() => decodeBrowseCursor(plan, 'not-a-cursor')).toThrow('invalid_cursor');
+    expect(() => decodeBrowseCursor(plan, 'not-a-cursor')).toThrow('The page cursor is not valid.');
     const other = planBrowse(params({ query: 'beta', filters: { price: 'free' } }));
-    expect(() => decodeBrowseCursor(other, cursor)).toThrow('invalid_cursor');
+    expect(() => decodeBrowseCursor(other, cursor)).toThrow('The page cursor is not valid.');
   });
 });
 
@@ -268,14 +268,14 @@ describe('createItchProvider browse', () => {
     const first = await provider.browse(params({ query: 'alpha', limit: 2 }));
     await expect(
       provider.browse(params({ query: 'beta', limit: 2, cursor: first.nextCursor })),
-    ).rejects.toMatchObject({ code: ErrorCode.InvalidCursor, message: 'invalid_cursor' });
+    ).rejects.toMatchObject({ code: ErrorCode.InvalidCursor, message: 'The page cursor is not valid.' });
   });
 
   test('reports an HTTP failure', async () => {
     const failing = (async (_input: string | URL | Request) =>
       new Response('nope', { status: 503 })) as typeof fetch;
     const provider = createItchProvider(fakeHost(failing));
-    await expect(provider.browse(params({ query: 'alpha' }))).rejects.toThrow('HTTP 503');
+    await expect(provider.browse(params({ query: 'alpha' }))).rejects.toMatchObject({ code: ErrorCode.RemoteError });
   });
 
   test('serves the static filter groups through source.listFilters', async () => {
