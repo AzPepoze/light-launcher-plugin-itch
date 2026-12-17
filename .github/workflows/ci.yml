@@ -23,7 +23,7 @@ jobs:
         with:
           path: plugin
 
-      # The SDK is a file: dependency and is not published yet. See docs/development.md.
+      # The SDK is a file: dependency and is not published yet. See docs/contributing.md.
       - uses: actions/checkout@v4
         with:
           repository: AzPepoze/light-launcher-plugin-sdk
