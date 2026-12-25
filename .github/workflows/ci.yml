@@ -15,19 +15,8 @@ jobs:
   plugin:
     name: plugin
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: plugin
     steps:
       - uses: actions/checkout@v4
-        with:
-          path: plugin
-
-      # The SDK is a file: dependency and is not published yet. See docs/contributing.md.
-      - uses: actions/checkout@v4
-        with:
-          repository: AzPepoze/light-launcher-plugin-sdk
-          path: light-launcher-plugin-sdk
 
       - uses: oven-sh/setup-bun@v2
         with:
@@ -58,5 +47,5 @@ jobs:
         if: github.event_name == 'pull_request'
         with:
           name: itch-llplugin
-          path: plugin/dist/*.llplugin
+          path: dist/*.llplugin
           if-no-files-found: error
